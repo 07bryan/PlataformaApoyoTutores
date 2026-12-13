@@ -1,8 +1,9 @@
-import { useNavigate } from "react-router-dom";
+import { BookOpen, Heart, BriefcaseBusiness, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import styles from "./Dashboard.module.css";
 
 export default function Dashboard() {
-  const navigate = useNavigate();
+  const icons = [BookOpen, Heart, BriefcaseBusiness];
 
   const widgets = [
     {
@@ -29,22 +30,33 @@ export default function Dashboard() {
   return (
     <div className={styles.dashboardContainer}>
       <h1>¡Hola, Tutor!</h1>
+      <p className="compact-only">¿Qué necesitas para tu tutoría?</p>
 
       <div className={styles.gridWidgets}>
-        {widgets.map((w, index) => (
-          <div
-            key={index}
-            className={`${styles.widget} ${w.ruta ? styles.widgetClickable : ""}`}
-            onClick={() => w.ruta && navigate(w.ruta)}
-            style={{ borderLeft: `5px solid ${w.color}` }}
-          >
-            <h3>{w.titulo}</h3>
-            <p>{w.contenido}</p>
-            {w.ruta && (
-              <span className={styles.linkText}>Ir a {w.titulo} →</span>
-            )}
-          </div>
-        ))}
+        {widgets.map((w, index) => {
+          const Icon = icons[index];
+          return (
+            <Link
+              key={index}
+              className={`${styles.widget} ${w.ruta ? styles.widgetClickable : ""}`}
+              to={w.ruta}
+              style={{
+                textDecoration: "none",
+                borderLeft: `5px solid ${w.color}`,
+              }}
+            >
+              <span className="compact-only home-icon">
+                <Icon size={24} />
+              </span>
+              <ChevronRight className="compact-only home-arrow" size={20} />
+              <h3>{w.titulo}</h3>
+              <p>{w.contenido}</p>
+              {w.ruta && (
+                <span className={styles.linkText}>Ir a {w.titulo} →</span>
+              )}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

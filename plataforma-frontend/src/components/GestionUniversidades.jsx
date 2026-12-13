@@ -59,14 +59,14 @@ export default function GestionUniversidades() {
   };
 
   return (
-    <div className={styles.adminContainer}>
+    <div className={styles.adminContainer} data-admin="">
       <h2>Gestión de Universidades</h2>
       
       <button className={styles.btnAdd} onClick={() => setIsModalOpen(true)}>
         + Agregar Universidad
       </button>
 
-      <table className={styles.userTable}>
+      <table data-cards="GestionUniversidades" className={styles.userTable}>
         <thead>
           <tr><th>Nombre</th><th>Acciones</th></tr>
         </thead>
@@ -92,7 +92,7 @@ export default function GestionUniversidades() {
       </table>
 
       {isModalOpen && (
-        <div className={styles.modalOverlay}>
+        <div className={styles.modalOverlay} data-overlay="">
           <div className={styles.modalContent}>
             <h3>Nueva Universidad</h3>
             <input 
@@ -100,7 +100,7 @@ export default function GestionUniversidades() {
               value={nuevaUniv.nombre}
               onChange={e => setNuevaUniv({ nombre: e.target.value })} 
             />
-            <div className={styles.modalActions}>
+            <div className={styles.modalActions} data-actions="">
               <button className={styles.btnCancel} onClick={() => setIsModalOpen(false)}>Cancelar</button>
               <button className={styles.btnSave} onClick={guardarUniversidad}>Guardar</button>
             </div>

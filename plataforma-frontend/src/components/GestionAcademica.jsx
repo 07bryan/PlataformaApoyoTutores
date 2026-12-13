@@ -68,12 +68,12 @@ export default function GestionAcademica() {
     };
 
     return (
-        <div className={styles.adminContainer}>
+        <div className={styles.adminContainer} data-admin="">
             <h2>Gestión Académica</h2>
 
-            <section className={styles.adminCard}>
+            <section className={styles.adminCard} data-panel="">
                 <h3>Agregar Nueva Materia</h3>
-                <form className={styles.adminForm} onSubmit={manejarSubmit}>
+                <form className={styles.adminForm} data-form="" onSubmit={manejarSubmit}>
                     <label>
                         Nombre:
                         <input ref={inputRef} placeholder="Nombre Materia" value={nuevaMateria.nombre} onChange={e => setNuevaMateria({ ...nuevaMateria, nombre: e.target.value })} required />
@@ -99,10 +99,10 @@ export default function GestionAcademica() {
                 </form>
             </section>
 
-            <section className={styles.adminCard}>
+            <section className={styles.adminCard} data-panel="">
                 <h3>Materias Registradas</h3>
                 {Array.isArray(materias) && materias.length > 0 ? (
-                    < table className={styles.userTable}>
+                    <table data-cards="GestionAcademica" className={styles.userTable}>
                         <thead>
                             <tr>
                                 <th>Nombre</th>
@@ -116,10 +116,10 @@ export default function GestionAcademica() {
                             {materias.map(m => (
                                 <tr key={m.id}>
                                     <td>{m.nombre}</td>
-                                    <td>{m.semestre}</td>
-                                    <td>{m.creditos}</td>
+                                    <td data-label="Semestre">{m.semestre}</td>
+                                    <td data-label="Créditos">{m.creditos}</td>
                                     {/* Acceso a la propiedad de la universidad vinculada */}
-                                    <td>{m.universidad ? m.universidad.nombre : 'Sin asignar'}</td>
+                                    <td data-label="Universidad">{m.universidad ? m.universidad.nombre : 'Sin asignar'}</td>
                                     <td>
                                         <button onClick={() => iniciarEdicion(m)} className={styles.btnEdit}>Editar</button>
                                         <button className={styles.btnDelete} onClick={() => eliminarMateria(m.id)}>Eliminar</button>
@@ -136,7 +136,7 @@ export default function GestionAcademica() {
                 )}
             </section>
             {materiaAEditar && (
-                <div className={styles.modalOverlay}>
+                <div className={styles.modalOverlay} data-overlay="">
                     <div className={styles.modalContent}>
                         <h3>Editar Materia</h3>
                         <input value={materiaAEditar.nombre} onChange={e => setMateriaAEditar({ ...materiaAEditar, nombre: e.target.value })} />
@@ -145,7 +145,7 @@ export default function GestionAcademica() {
                         <select value={materiaAEditar.idUniversidad} onChange={e => setMateriaAEditar({ ...materiaAEditar, idUniversidad: e.target.value })}>
                             {universidades.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
                         </select>
-                        <div className={styles.modalActions}>
+                        <div className={styles.modalActions} data-actions="">
                             <button className={styles.btnCancelar} onClick={() => setMateriaAEditar(null)}>Cancelar</button>
                             <button className={styles.btnGuardar} onClick={guardarEdicion}>Guardar</button>
                         </div>

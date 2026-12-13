@@ -63,7 +63,7 @@ function AdminPanel() {
 
       <section className="admin-card">
         <h3>Usuarios registrados</h3>
-        <table className="user-table">
+        <table data-cards="AdminPanel" className="user-table">
           <thead>
             <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Acciones</th></tr>
           </thead>
@@ -71,7 +71,7 @@ function AdminPanel() {
           {usuarios.map(u => (
             <tr key={u.id}>
               <td>{u.nombre}</td>
-              <td>{u.correo}</td>
+              <td data-label="Correo">{u.correo}</td>
               <td><span className={`badge ${u.rol.toLowerCase()}`}>{u.rol}</span></td>
               <td>
                 <button className="btn-delete" onClick={() => eliminarUsuario(u.id)}>

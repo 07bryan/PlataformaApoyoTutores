@@ -1,0 +1,430 @@
+.phone-header,
+.phone-nav,
+.nav-short,
+.nav-symbol,
+.compact-only {
+  display: none;
+}
+.phone-menu:not([open]) {
+  display: none;
+}
+@media (width < 1024px) {
+  .compact-only,
+  .nav-symbol,
+  .nav-short {
+    display: inline-flex;
+  }
+  .desktop-note,
+  .nav-full,
+  .nav-section-title,
+  .sidebar-header h2 {
+    display: none;
+  }
+  .main-content {
+    padding: 28px 24px;
+    overflow-wrap: anywhere;
+  }
+  .main-content :is(h1, h2) {
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .main-content :is(button, select, input, .btn-descargar),
+  .login-card :is(input, button) {
+    min-height: 44px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .main-content :is(input, select),
+  .login-card input {
+    font-size: 16px;
+  }
+  .main-content button {
+    white-space: normal;
+    height: auto;
+  }
+  .main-content :is(button, a),
+  .phone-nav a,
+  .phone-header button {
+    touch-action: manipulation;
+  }
+  .main-content :is(.grid-widgets, .admin-form, [data-form]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .main-content .grid-widgets[data-selected="true"] {
+    display: none;
+  }
+  .main-content .widget {
+    padding: 18px;
+    min-height: 0;
+  }
+  .main-content .widget h3 {
+    font-size: 17px;
+    margin: 0;
+  }
+  .main-content .widget p {
+    margin: 6px 0 12px;
+  }
+  .main-content .seccion-recursos-container,
+  .main-content .tabla-wrapper {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    overflow: visible;
+  }
+  .main-content .header-tabla {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .main-content .controles-tabla {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .main-content .input-filtro {
+    flex: 1;
+    min-width: 0;
+  }
+  .main-content .btn-cerrar {
+    width: auto;
+    white-space: nowrap;
+  }
+  .main-content [data-panel],
+  .admin-container .admin-card {
+    padding: 16px;
+    min-width: 0;
+  }
+  .main-content :is(form, label, [data-file], [data-panel] > div) {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .main-content [data-file] label {
+    white-space: normal;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  .main-content [data-overlay],
+  .main-content .modal-overlay {
+    z-index: 1100;
+    padding: 14px;
+  }
+  .main-content [data-overlay] > div,
+  .main-content .modal-content {
+    width: min(100%, 520px);
+    max-height: 88dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px;
+  }
+  .main-content [data-actions] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .main-content .modal-content table {
+    white-space: normal;
+    min-width: 0;
+    display: table;
+    width: 100%;
+  }
+  .main-content .modal-content td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body:has(.phone-menu[open], .modal-overlay, [data-overlay]) {
+    overflow: hidden;
+  }
+  .main-content table[data-cards] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  table[data-cards] thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  table[data-cards] tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .main-content table[data-cards] tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    background: white;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .main-content table[data-cards] tbody tr td {
+    background: none;
+    display: block;
+    width: auto;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #475569;
+  }
+  .main-content table[data-cards] tbody tr td span {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .main-content table[data-cards] tbody tr td:first-child,
+  .main-content table[data-cards="Herramientas"] tbody tr td:nth-child(2) {
+    font-size: 17px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  table[data-cards] td[data-label]::before {
+    content: attr(data-label) " · ";
+    font-weight: 600;
+    color: #475569;
+  }
+  .main-content table[data-cards] tbody tr td:last-child:not([colspan]) {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 6px;
+    flex-wrap: wrap;
+  }
+  .main-content table[data-cards] td button {
+    flex: 1;
+    margin: 0;
+    min-height: 44px;
+  }
+  .main-content table[data-cards] td a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-hover);
+    border-radius: 10px;
+    font-weight: 600;
+  }
+}
+@media (768px <= width < 1024px) {
+  .contenedor-principal {
+    display: flex;
+  }
+  .sidebar {
+    width: 120px;
+    min-width: 120px;
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+    border-right: 1px solid var(--color-border);
+    padding: 18px 8px;
+  }
+  .sidebar-header {
+    display: flex;
+    justify-content: center;
+    color: var(--color-primary);
+    padding: 0 0 14px;
+  }
+  .sidebar-nav {
+    overflow-y: auto;
+  }
+  .sidebar .nav-section a,
+  .sidebar .btn-logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+    padding: 12px 0;
+    min-height: 64px;
+    height: auto;
+  }
+  .sidebar .nav-section + .nav-section {
+    border-top: 1px solid var(--color-border);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+}
+@media (width < 768px) {
+  .sidebar {
+    display: none;
+  }
+  .phone-header,
+  .phone-menu header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .phone-header {
+    background: white;
+    border-bottom: 1px solid var(--color-border);
+    padding: calc(6px + env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right)) 6px
+      max(16px, env(safe-area-inset-left));
+  }
+  .phone-header a,
+  .phone-menu a,
+  .phone-menu button,
+  .phone-header button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    color: #1e293b;
+    background: none;
+    border: 0;
+    text-decoration: none;
+    font: inherit;
+  }
+  .phone-header a {
+    color: var(--color-primary);
+  }
+  .phone-header button,
+  .phone-menu header button {
+    justify-content: center;
+    width: 44px;
+    border-radius: 12px;
+    background: #f1f5f9;
+  }
+  .phone-menu {
+    position: fixed;
+    inset: 0 0 auto;
+    margin: 0;
+    border: none;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: 0 0 22px 22px;
+    padding: 0;
+  }
+  .phone-menu > div {
+    padding: calc(12px + env(safe-area-inset-top)) 18px 22px;
+  }
+  .phone-menu::backdrop {
+    background: #0f172a66;
+  }
+  .phone-menu a,
+  .phone-menu > div > button {
+    padding: 12px 6px;
+    width: 100%;
+    font-weight: 550;
+  }
+  .phone-menu .active,
+  .phone-menu svg {
+    color: var(--color-primary);
+  }
+  .phone-menu > div > button {
+    border-top: 1px solid var(--color-border);
+    margin-top: 8px;
+  }
+  .phone-nav {
+    position: fixed;
+    z-index: 50;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: white;
+    border-top: 1px solid var(--color-border);
+    padding: 6px max(4px, env(safe-area-inset-right))
+      calc(6px + env(safe-area-inset-bottom))
+      max(4px, env(safe-area-inset-left));
+  }
+  .phone-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: #475569;
+    font-size: clamp(10px, 2.9vw, 13px);
+    line-height: 1.25;
+    font-weight: 550;
+    text-decoration: none;
+    min-height: 54px;
+    gap: 4px;
+    border-radius: 13px;
+  }
+  .phone-nav a.active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+  .main-content {
+    padding: 22px max(16px, env(safe-area-inset-right))
+      calc(90px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+    min-height: auto;
+  }
+  html {
+    scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  .main-content :is(.grid-widgets, .admin-form, [data-form]),
+  table[data-cards] tbody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .main-content .widget {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 14px;
+  }
+  .main-content .widget p {
+    margin: 0;
+    font-size: 13px;
+  }
+  .main-content .widget button {
+    grid-column: 2;
+    grid-row: 1/3;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .main-content .widget .btn-secondary {
+    width: auto;
+  }
+  .main-content .controles-tabla {
+    flex-direction: column;
+  }
+  .main-content .input-filtro {
+    width: 100%;
+    flex: auto;
+  }
+  .main-content :is(.admin-container, [data-admin]) {
+    padding: 0;
+  }
+  .login-container .login-brand :is(h1, p, .brand-features, .brand-foundation) {
+    display: none;
+  }
+  .login-container .login-card {
+    padding: 22px 16px;
+  }
+  .login-container {
+    min-height: 100dvh;
+    padding: 20px 16px;
+    gap: 8px;
+  }
+}

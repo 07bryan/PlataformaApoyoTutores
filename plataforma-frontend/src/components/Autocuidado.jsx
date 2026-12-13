@@ -34,7 +34,7 @@ export default function Autocuidado() {
         </div>
       ) : (
         <div className="tabla-wrapper">
-          <table className="user-table">
+          <table data-cards="Autocuidado" className="user-table">
             <thead>
               <tr>
                 <th>Nombre del Recurso</th>

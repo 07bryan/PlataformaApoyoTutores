@@ -114,13 +114,13 @@ export default function GestionRecursos() {
             alert("No se pudo eliminar el recurso");
         }
     };
-    console.log("Recursos cargados:", recursos);
+
 
     return (
-        <div className={styles.adminContainer}>
+        <div className={styles.adminContainer} data-admin="">
             <h2>Gestión de Recursos</h2>
 
-            <section className={styles.adminCard}>
+            <section className={styles.adminCard} data-panel="">
                 <input
                     placeholder="Nombre del recurso"
                     value={nombre}
@@ -140,7 +140,7 @@ export default function GestionRecursos() {
                     </select>
                 </div>
 
-                <div className={styles.fileWrapper}>
+                <div className={styles.fileWrapper} data-file="">
                     <label htmlFor="file-upload" className={styles.customFileUpload}>
                         {archivo ? archivo.name : "Seleccionar archivo..."}
                     </label>
@@ -164,7 +164,7 @@ export default function GestionRecursos() {
                 </button>
             </section>
 
-            <table className={styles.userTable}>
+            <table data-cards="GestionRecursos" className={styles.userTable}>
                 <thead>
                     <tr><th>Nombre</th><th>Categoría</th><th>Archivo</th><th>Materia</th><th>Universidad</th><th>Acciones</th></tr>
                 </thead>
@@ -172,7 +172,7 @@ export default function GestionRecursos() {
                     {recursos.map(r => (
                         <tr key={r.id}>
                             <td>{r.nombreRecurso}</td>
-                            <td><span className={r.categoria === 'MATERIAL_PARA_TUTORIAS' ? styles.badgeBlue : styles.badgeGreen}>{r.categoria}</span></td>
+                            <td><span className={r.categoria === 'MATERIAL_PARA_TUTORIAS' ? styles.badgeBlue : styles.badgeGreen}><span className="desktop-note">{r.categoria}</span><span className="compact-only">{{MATERIAL_PARA_TUTORIAS:"Material para tutorías",AUTOCUIDADO:"Autocuidado",HERRAMIENTAS_PEDAGOGICAS:"Herramientas pedagógicas"}[r.categoria] || r.categoria}</span></span></td>
                             <td>
                                 <a
                                     href={resourceUrl(r.urlArchivoPdf)}
@@ -182,8 +182,8 @@ export default function GestionRecursos() {
                                     Descargar
                                 </a>
                             </td>
-                            <td>{r.materia?.nombre || 'N/A'}</td>
-                            <td>{r.materia?.universidad?.nombre || 'N/A'}</td>
+                            <td data-label="Materia">{r.materia?.nombre || 'N/A'}</td>
+                            <td data-label="Universidad">{r.materia?.universidad?.nombre || 'N/A'}</td>
                             <td>
                                 <button onClick={() => editarNombre(r)} className={styles.btnEditar}>Editar</button>
                                 <button onClick={() => eliminarRecurso(r.id)} className={styles.btnEliminar}>Eliminar</button>

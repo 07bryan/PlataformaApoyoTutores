@@ -1,45 +1,76 @@
-import { useInitialLoad } from '../hooks/useInitialLoad';
+import { useInitialLoad } from "../hooks/useInitialLoad";
+import { useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import api, { resourceUrl } from "../services/api";
 import "./Herramientas.css";
 
 export default function Herramientas() {
   const [recursos, setRecursos] = useState([]);
-  const [universidadSeleccionada, setUniversidadSeleccionada] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const universidadSeleccionada = params.get("universidad");
+  const [status, setStatus] = useState("loading");
   const [busquedaMateria, setBusquedaMateria] = useState("");
 
   const cargarRecursos = async () => {
+    setStatus("loading");
     try {
       const res = await api.recursos();
-      const academicos = res.data.filter(r => r.categoria === 'MATERIAL_PARA_TUTORIAS');
+      const academicos = res.data.filter(
+        (r) => r.categoria === "MATERIAL_PARA_TUTORIAS",
+      );
       setRecursos(academicos);
+      setStatus("ready");
     } catch (error) {
       console.error("Error al cargar recursos", error);
-      setRecursos([]);
+      setStatus("error");
     }
   };
 
   useInitialLoad(cargarRecursos);
 
-  const universidades = [
-    ...new Set(
-      recursos.map((r) => r.materia?.universidad?.nombre).filter(Boolean),
-    ),
-  ];
-
+  const universidades = new Map();
+  for (const recurso of recursos) {
+    const nombre = recurso.materia?.universidad?.nombre;
+    if (nombre) universidades.set(nombre, (universidades.get(nombre) ?? 0) + 1);
+  }
+  const normalizar = (valor) =>
+    valor
+      .trim()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const filtro = normalizar(busquedaMateria);
+  const filtered = recursos.filter(
+    (r) =>
+      r.materia?.universidad?.nombre === universidadSeleccionada &&
+      normalizar(r.materia.nombre).includes(filtro),
+  );
   return (
     <div className="view-container">
       <h2>Material para tutorías</h2>
 
-      <div className="grid-widgets">
-        {universidades.map((univ) => (
+      {status === "loading" && <p role="status">Cargando materiales…</p>}
+      {status === "error" && (
+        <button className="btn-secondary" onClick={cargarRecursos}>
+          Reintentar carga
+        </button>
+      )}
+      <div
+        className="grid-widgets"
+        data-selected={Boolean(universidadSeleccionada)}
+      >
+        {[...universidades].map(([univ, total]) => (
           <div key={univ} className="widget">
             <h3>{univ}</h3>
-            <p>Material disponible</p>
+            <p className="desktop-note">Material disponible</p>
+            <p className="compact-only">
+              {total} {total === 1 ? "recurso" : "recursos"}
+            </p>
             <button
               className="btn-secondary"
               onClick={() => {
-                setUniversidadSeleccionada(univ);
+                setBusquedaMateria("");
+                setParams({ universidad: univ });
               }}
             >
               Ver Recursos
@@ -54,6 +85,7 @@ export default function Herramientas() {
             <h3>Recursos de {universidadSeleccionada}</h3>
             <div className="controles-tabla">
               <input
+                aria-label="Filtrar por materia"
                 className="input-filtro"
                 placeholder="🔍 Filtrar por materia..."
                 value={busquedaMateria}
@@ -62,17 +94,21 @@ export default function Herramientas() {
               <button
                 className="btn-cerrar"
                 onClick={() => {
-                  setUniversidadSeleccionada(null);
+                  setParams({}, { replace: true });
                   setBusquedaMateria("");
                 }}
               >
-                Cerrar
+                <span className="desktop-note">Cerrar</span>
+                <span className="compact-only">Cambiar universidad</span>
               </button>
             </div>
           </div>
 
+          {status === "ready" && !filtered.length && (
+            <p role="status">No hay recursos para esta búsqueda.</p>
+          )}
           <div className="tabla-wrapper">
-            <table className="user-table">
+            <table data-cards="Herramientas" className="user-table">
               <thead>
                 <tr>
                   <th>Materia</th>
@@ -81,37 +117,26 @@ export default function Herramientas() {
                 </tr>
               </thead>
               <tbody>
-                {recursos
-                  .filter(
-                    (r) =>
-                      r.materia?.universidad?.nombre ===
-                      universidadSeleccionada,
-                  )
-                  .filter((r) =>
-                    r.materia?.nombre
-                      ?.toLowerCase()
-                      .includes(busquedaMateria.toLowerCase()),
-                  )
-                  .map((r) => (
-                    <tr key={r.id}>
-                      <td>
-                        <span className="badge-materia">
-                          {r.materia?.nombre || "N/A"}
-                        </span>
-                      </td>
-                      <td>{r.nombreRecurso}</td>
-                      <td>
-                        <a
-                          href={resourceUrl(r.urlArchivoPdf)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-descargar"
-                        >
-                          Descargar
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                {filtered.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <span className="badge-materia">
+                        {r.materia?.nombre || "N/A"}
+                      </span>
+                    </td>
+                    <td>{r.nombreRecurso}</td>
+                    <td>
+                      <a
+                        href={resourceUrl(r.urlArchivoPdf)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-descargar"
+                      >
+                        Descargar
+                      </a>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

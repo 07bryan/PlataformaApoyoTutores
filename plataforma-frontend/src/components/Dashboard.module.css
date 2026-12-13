@@ -11,7 +11,6 @@
   padding: 8px 0 40px;
 }
 
-
 /* =========================================================
    ENCABEZADO
    ========================================================= */
@@ -29,7 +28,6 @@
   letter-spacing: -0.6px;
 }
 
-
 /* =========================================================
    TEXTO DE INTRODUCCIÓN
    ========================================================= */
@@ -44,7 +42,6 @@
   line-height: 1.6;
 }
 
-
 /* =========================================================
    GRID DE WIDGETS
    ========================================================= */
@@ -52,8 +49,7 @@
 .gridWidgets {
   display: grid;
 
-  grid-template-columns:
-    repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
 
   gap: 20px;
 
@@ -61,7 +57,6 @@
 
   margin-top: 24px;
 }
-
 
 /* =========================================================
    WIDGET
@@ -79,8 +74,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 14px;
 
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 
   overflow: hidden;
 
@@ -90,7 +84,6 @@
     box-shadow 0.15s ease;
 }
 
-
 /* =========================================================
    WIDGET INTERACTIVO
    ========================================================= */
@@ -99,7 +92,6 @@
   cursor: pointer;
 }
 
-
 /* Hover */
 
 .widgetClickable:hover {
@@ -107,10 +99,8 @@
 
   border-color: #cbd5e1;
 
-  box-shadow:
-    0 6px 16px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
 }
-
 
 /* =========================================================
    TÍTULO DEL WIDGET
@@ -127,7 +117,6 @@
   line-height: 1.35;
 }
 
-
 /* =========================================================
    DESCRIPCIÓN
    ========================================================= */
@@ -143,7 +132,6 @@
 
   line-height: 1.6;
 }
-
 
 /* =========================================================
    ENLACE / CTA
@@ -171,7 +159,6 @@
   transform: translateX(2px);
 }
 
-
 /* =========================================================
    RESPONSIVE
    ========================================================= */
@@ -182,11 +169,9 @@
   }
 
   .gridWidgets {
-    grid-template-columns:
-      repeat(2, minmax(260px, 1fr));
+    grid-template-columns: repeat(2, minmax(260px, 1fr));
   }
 }
-
 
 @media (max-width: 768px) {
   .dashboardContainer h1 {
@@ -205,7 +190,6 @@
     padding: 20px;
   }
 }
-
 
 @media (max-width: 480px) {
   .dashboardContainer {
@@ -227,4 +211,80 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+@media (width < 1024px) {
+  .gridWidgets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 0;
+  }
+  .gridWidgets a:first-child {
+    grid-column: 1/-1;
+  }
+  .widget {
+    display: block;
+    min-height: auto;
+    padding: 20px;
+    border-left: 1px solid #e2e8f0 !important;
+  }
+  .widget h3 {
+    font-size: 18px;
+    line-height: 1.25;
+    margin: 12px 0 6px;
+  }
+  .widget p {
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.45;
+  }
+  .widget :global(.home-icon) {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    color: #1d4ed8;
+    background: #eaf2ff;
+  }
+  .widget:nth-child(2) :global(.home-icon) {
+    color: #047857;
+    background: #d1fae5;
+  }
+  .widget:nth-child(3) :global(.home-icon) {
+    color: #6d28d9;
+    background: #ede9fe;
+  }
+  .widget :global(.home-arrow) {
+    position: absolute;
+    top: 30px;
+    right: 18px;
+    color: #64748b;
+  }
+  .widget .linkText {
+    display: none;
+  }
+}
+@media (width < 768px) {
+  .gridWidgets {
+    grid-template-columns: 1fr;
+  }
+  .widget {
+    padding: 17px 36px 17px 74px;
+  }
+  .widget :global(.home-icon) {
+    position: absolute;
+    left: 15px;
+    top: 17px;
+  }
+  .widget :global(.home-arrow) {
+    top: calc(50% - 10px);
+    right: 10px;
+  }
+  .widget h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+  }
+  .dashboardContainer > p {
+    margin-bottom: 18px;
+  }
 }

@@ -34,7 +34,7 @@ export default function Planeacion() {
         </div>
       ) : (
         <div className="tabla-wrapper">
-          <table className="user-table">
+          <table data-cards="Planeacion" className="user-table">
             <thead>
               <tr>
                 <th>Nombre del Recurso</th>

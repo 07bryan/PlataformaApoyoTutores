@@ -10,6 +10,7 @@ import GestionAcademica from './components/GestionAcademica';
 import GestionUniversidades from './components/GestionUniversidades';
 import GestionRecursos from './components/GestionRecursos';
 import AdminPanel from './components/AdminPanel';
+import './responsive.css';
 import api, {tokenKey} from './services/api';
 
 function App() {
