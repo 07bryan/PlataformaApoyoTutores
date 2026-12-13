@@ -2,52 +2,44 @@ package com.tutores.plataforma.controller;
 
 import com.tutores.plataforma.model.Usuario;
 import com.tutores.plataforma.repository.UsuarioRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import com.tutores.plataforma.service.AdminSessions;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "*")
 public class AuthController {
+    private final UsuarioRepository usuarios;
+    private final AdminSessions sessions;
 
-    @Autowired
-    private UsuarioRepository tutorRepository;
-
-    // Endpoint para registrar usuarios con credenciales completas
-    @PostMapping("/registrar")
-    public ResponseEntity<?> registrarTutor(@RequestBody Usuario tutor) {
-        if(tutorRepository.findByCorreo(tutor.getCorreo()).isPresent()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "El correo ya está registrado"));
-        }
-        // Nota: En producción, aquí aplicaremos BCryptPasswordEncoder para encriptar la clave
-        Usuario guardado = tutorRepository.save(tutor);
-        return ResponseEntity.status(HttpStatus.CREATED).body(guardado);
+    public AuthController(UsuarioRepository usuarios, AdminSessions sessions) {
+        this.usuarios = usuarios;
+        this.sessions = sessions;
     }
 
-    // Endpoint de Login
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> credenciales) {
-        String correo = credenciales.get("correo");
-        String password = credenciales.get("password");
-
-        Optional<Usuario> usuarioOpt = tutorRepository.findByCorreo(correo);
-
-        if (usuarioOpt.isPresent()) {
-            Usuario usuario = usuarioOpt.get();
-            // Validación temporal en texto plano
-            if (usuario.getPassword().equals(password)) {
-                return ResponseEntity.ok(Map.of(
-                        "mensaje", "Inicio de sesión exitoso",
-                        "nombre", usuario.getNombre(),
-                        "rol", usuario.getRol()
-                ));
-            }
+    public ResponseEntity<?> login(@RequestBody Map<String, String> datos) {
+        String password = datos.get("password");
+        Usuario usuario = usuarios.findByCorreo(datos.get("correo")).orElse(null);
+        if (usuario == null || password == null || password.isBlank()
+                || !password.equals(usuario.getPassword())
+                || !("ADMIN".equals(usuario.getRol()) || "SUPER_ADMIN".equals(usuario.getRol()))) {
+            return ResponseEntity.status(401).body(Map.of("error", "Credenciales de administrador incorrectas"));
         }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Credenciales incorrectas"));
+        return ResponseEntity.ok(Map.of("nombre", usuario.getNombre(), "rol", usuario.getRol(),
+                "token", sessions.create(usuario.getRol())));
+    }
+
+    @GetMapping("/sesion")
+    public Map<String, String> sesion(@RequestAttribute("rol-admin") String rol) {
+        return Map.of("rol", rol);
+    }
+
+    @PostMapping("/logout")
+    public void logout(@RequestHeader("Authorization") String authorization) {
+        sessions.revoke(authorization);
     }
 }

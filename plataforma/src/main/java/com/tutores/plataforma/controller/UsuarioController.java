@@ -44,7 +44,7 @@ public class UsuarioController {
     @DeleteMapping("/eliminar/{id}")
     public ResponseEntity<?> eliminarUsuario(
             @PathVariable String id,
-            @RequestHeader("rol-admin") String rolDelQueCrea) {
+            @RequestAttribute("rol-admin") String rolDelQueCrea) {
 
         if (!"SUPER_ADMIN".equals(rolDelQueCrea)) {
             return ResponseEntity.status(403).body("Acceso denegado.");

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import "./Login.css";
 import logo from "../assets/Logo.jpeg";
@@ -32,90 +32,28 @@ function Login({ onLoginSuccess }) {
     return () => clearInterval(intervalo);
   }, [servidorIniciando]);
 
+  const [enviando, setEnviando] = useState(false);
+
   const manejarEnvio = async (e) => {
     e.preventDefault();
-
     setMensajeError("");
-
+    setEnviando(true);
+    const aviso = setTimeout(() => setServidorIniciando(true), 10000);
     try {
-      const respuesta = await api.post(
-        "/api/auth/login",
-        { correo, password },
-        { timeout: 10000 },
-      );
-
-      const usuario = respuesta.data;
-
-      setServidorIniciando(false);
-      setSegundos(60);
-
-      localStorage.setItem("usuarioSesion", JSON.stringify(usuario));
-      onLoginSuccess(usuario);
-      navigate("/inicio");
-    } catch (error) {
-      // El servidor respondió, pero las credenciales no son correctas
-      if (error.response) {
-        setMensajeError(
-          error.response?.data?.message || "Credenciales incorrectas",
-        );
-
+      const { data } = await api.post("/api/auth/login", { correo, password }, { timeout: 70000 });
+      if (!data.token || !["ADMIN", "SUPER_ADMIN"].includes(data.rol)) {
+        setMensajeError("Acceso exclusivo para administradores.");
         return;
       }
-
-      setServidorIniciando(true);
-      setSegundos(60);
-
-      let tiempoTranscurrido = 0;
-
-      while (tiempoTranscurrido < 120
-
-        
-      ) {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 5000);
-        });
-
-        tiempoTranscurrido += 5;
-
-        try {
-          const respuesta = await api.post(
-            "/api/auth/login",
-            { correo, password },
-            { timeout: 10000 },
-          );
-
-          const usuario = respuesta.data;
-
-          setServidorIniciando(false);
-          setSegundos(60);
-
-          localStorage.setItem("usuarioSesion", JSON.stringify(usuario));
-
-          onLoginSuccess(usuario);
-          navigate("/inicio");
-
-          return;
-        } catch (errorReintento) {
-          if (errorReintento.response) {
-            setServidorIniciando(false);
-            setSegundos(60);
-
-            setMensajeError(
-              errorReintento.response?.data?.message ||
-                "Credenciales incorrectas",
-            );
-
-            return;
-          }
-        }
-      }
-
+      onLoginSuccess(data);
+      navigate("/inicio", { replace: true });
+    } catch (error) {
+      setMensajeError(error.response?.data?.error || "No fue posible iniciar sesión. Intenta nuevamente.");
+    } finally {
+      clearTimeout(aviso);
       setServidorIniciando(false);
       setSegundos(60);
-
-      setMensajeError(
-        "No fue posible conectar con el servidor. Intenta nuevamente.",
-      );
+      setEnviando(false);
     }
   };
   return (
@@ -143,8 +81,8 @@ function Login({ onLoginSuccess }) {
         </div>
         <form className="login-card" onSubmit={manejarEnvio}>
           <img src={logo} alt="Logo Fundación" className="login-logo" />
-          <h2 className="login-title">Bienvenido</h2>
-          <p className="login-subtitle">Ingresa a tu plataforma de tutores</p>
+          <h2 className="login-title">Acceso administrativo</h2>
+          <p className="login-subtitle">Ingresa con tu cuenta de administrador</p>
 
           {mensajeError && <div className="error-msg">{mensajeError}</div>}
 
@@ -164,9 +102,10 @@ function Login({ onLoginSuccess }) {
             required
           />
 
-          <button type="submit" className="login-btn">
+          <button disabled={enviando} type="submit" className="login-btn">
             Iniciar Sesión
           </button>
+          <Link to="/inicio">Volver al inicio</Link>
         </form>
       </div>
     </>

@@ -1,13 +1,9 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-export default function Sidebar({ rol }) {
+export default function Sidebar({ rol, onLogout }) {
   const location = useLocation();
 
-  const cerrarSesion = () => {
-    localStorage.removeItem('usuarioSesion');
-    window.location.href = '/login';
-  };
-
+  const navigate = useNavigate();
   const esRutaActiva = (ruta) => location.pathname === ruta;
 
   const esAdministrador = rol === 'ADMIN' || rol === 'SUPER_ADMIN';
@@ -100,13 +96,12 @@ export default function Sidebar({ rol }) {
 
       </nav>
 
-      {/* CERRAR SESIÓN */}
       <div className="sidebar-footer">
-        <button
-          onClick={cerrarSesion}
-          className="btn-logout"
-        >
-          Cerrar sesión
+        <button className="btn-logout" onClick={() => {
+          if (esAdministrador) onLogout();
+          navigate(esAdministrador ? '/inicio' : '/login', { replace: esAdministrador });
+        }}>
+          {esAdministrador ? 'Cerrar sesión' : 'Acceso administrador'}
         </button>
       </div>
 

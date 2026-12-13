@@ -1,11 +1,5 @@
-import { useState, useEffect } from 'react';
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Navigate
-} from 'react-router-dom';
-
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
@@ -15,125 +9,67 @@ import Autocuidado from './components/Autocuidado';
 import GestionAcademica from './components/GestionAcademica';
 import GestionUniversidades from './components/GestionUniversidades';
 import GestionRecursos from './components/GestionRecursos';
+import api from './services/api';
 
 function App() {
-  const [usuarioLogueado, setUsuarioLogueado] = useState(null);
-  const [cargando, setCargando] = useState(true);
+  const [rol, setRol] = useState(() => sessionStorage.getItem('adminToken') ? undefined : null);
 
-  // Recuperar sesión al cargar la aplicación
   useEffect(() => {
-    const sesionGuardada = localStorage.getItem('usuarioSesion');
-
-    if (sesionGuardada) {
-      try {
-        setUsuarioLogueado(JSON.parse(sesionGuardada));
-      } catch (error) {
-        console.error('Error al parsear la sesión', error);
-        localStorage.removeItem('usuarioSesion');
-      }
+    localStorage.removeItem('usuarioSesion');
+    let activo = true;
+    const token = sessionStorage.getItem('adminToken');
+    if (token) {
+      api.get('/api/auth/sesion').then(({ data }) => {
+        if (activo && token === sessionStorage.getItem('adminToken')) setRol(data.rol);
+      }).catch(() => { if (activo) setRol(actual => actual ?? null); });
     }
-
-    setCargando(false);
+    const expirar = () => setRol(null);
+    window.addEventListener('sesion-expirada', expirar);
+    return () => {
+      activo = false;
+      window.removeEventListener('sesion-expirada', expirar);
+    };
   }, []);
 
-  // Login exitoso
-  const handleLoginSuccess = (usuario) => {
-    localStorage.setItem('usuarioSesion', JSON.stringify(usuario));
-    setUsuarioLogueado(usuario);
-  };
+  function iniciarSesion(usuario) {
+    sessionStorage.setItem('adminToken', usuario.token);
+    setRol(usuario.rol);
+  }
 
-  // Cerrar sesión
-  const handleLogout = () => {
-    localStorage.removeItem('usuarioSesion');
-    setUsuarioLogueado(null);
-  };
-
-  if (cargando) {
-    return <div>Cargando...</div>;
+  function cerrarSesion() {
+    const token = sessionStorage.getItem('adminToken');
+    sessionStorage.removeItem('adminToken');
+    setRol(null);
+    api.post('/api/auth/logout', null, {
+      headers: { Authorization: 'Bearer ' + token }
+    }).catch(() => {});
   }
 
   return (
-    <Router>
-      {!usuarioLogueado ? (
-        <Routes>
-          <Route
-            path="*"
-            element={<Login onLoginSuccess={handleLoginSuccess} />}
-          />
-        </Routes>
-      ) : (
-        <div className="contenedor-principal">
-          <Sidebar
-            rol={usuarioLogueado.rol}
-            onLogout={handleLogout}
-          />
-
-          <main className="main-content">
-            <Routes>
-              <Route
-                path="/"
-                element={<Navigate to="/inicio" replace />}
-              />
-
-              <Route
-                path="/inicio"
-                element={<Dashboard />}
-              />
-
-              <Route
-                path="/herramientas"
-                element={<Herramientas />}
-              />
-
-              <Route
-                path="/autocuidado"
-                element={<Autocuidado />}
-              />
-
-              <Route
-                path="/planeacion"
-                element={<Planeacion />}
-              />
-
-              <Route
-                path="/gestion-academica"
-                element={
-                  usuarioLogueado.rol === 'ADMIN' ||
-                  usuarioLogueado.rol === 'SUPER_ADMIN'
-                    ? <GestionAcademica />
-                    : <Navigate to="/inicio" replace />
-                }
-              />
-
-              <Route
-                path="/gestion-universidades"
-                element={
-                  usuarioLogueado.rol === 'ADMIN' ||
-                  usuarioLogueado.rol === 'SUPER_ADMIN'
-                    ? <GestionUniversidades />
-                    : <Navigate to="/inicio" replace />
-                }
-              />
-
-              <Route
-                path="/gestion-recursos"
-                element={
-                  usuarioLogueado.rol === 'ADMIN' ||
-                  usuarioLogueado.rol === 'SUPER_ADMIN'
-                    ? <GestionRecursos />
-                    : <Navigate to="/inicio" replace />
-                }
-              />
-
-              <Route
-                path="*"
-                element={<Navigate to="/inicio" replace />}
-              />
-            </Routes>
-          </main>
-        </div>
-      )}
-    </Router>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={rol === undefined ? <p>Verificando sesión…</p> : rol
+          ? <Navigate to="/inicio" replace />
+          : <Login onLoginSuccess={iniciarSesion} />} />
+        <Route element={
+          <div className="contenedor-principal">
+            <Sidebar rol={rol} onLogout={cerrarSesion} />
+            <main className="main-content"><Outlet /></main>
+          </div>
+        }>
+          <Route path="/inicio" element={<Dashboard />} />
+          <Route path="/herramientas" element={<Herramientas />} />
+          <Route path="/autocuidado" element={<Autocuidado />} />
+          <Route path="/planeacion" element={<Planeacion />} />
+          <Route element={rol === undefined ? <p>Verificando sesión…</p> : rol ? <Outlet /> : <Navigate to="/login" replace />}>
+            <Route path="/gestion-academica" element={<GestionAcademica />} />
+            <Route path="/gestion-universidades" element={<GestionUniversidades />} />
+            <Route path="/gestion-recursos" element={<GestionRecursos />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/inicio" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 

@@ -6,3 +6,20 @@ const api = axios.create({
 });
 
 export default api;
+api.interceptors.request.use(config => {
+  const token = sessionStorage.getItem('adminToken');
+  if (token && config.url !== '/api/auth/login') {
+    config.headers.Authorization = 'Bearer ' + token;
+  }
+  return config;
+});
+
+api.interceptors.response.use(response => response, error => {
+  const token = sessionStorage.getItem('adminToken');
+  if (token && error.response?.status === 401 &&
+      error.config?.headers?.Authorization === 'Bearer ' + token) {
+    sessionStorage.removeItem('adminToken');
+    window.dispatchEvent(new Event('sesion-expirada'));
+  }
+  return Promise.reject(error);
+});
