@@ -1,6 +1,7 @@
 package com.tutores.plataforma.controller;
 
 import com.tutores.plataforma.model.Usuario;
+import com.tutores.plataforma.service.Passwords;
 import com.tutores.plataforma.repository.UsuarioRepository;
 import com.tutores.plataforma.service.AdminSessions;
 import org.springframework.http.ResponseEntity;
@@ -25,12 +26,16 @@ public class AuthController {
         String password = datos.get("password");
         Usuario usuario = usuarios.findByCorreo(datos.get("correo")).orElse(null);
         if (usuario == null || password == null || password.isBlank()
-                || !password.equals(usuario.getPassword())
+                || !Passwords.matches(password, usuario.getPassword())
                 || !("ADMIN".equals(usuario.getRol()) || "SUPER_ADMIN".equals(usuario.getRol()))) {
             return ResponseEntity.status(401).body(Map.of("error", "Credenciales de administrador incorrectas"));
         }
+        if (!usuario.getPassword().startsWith("pbkdf2$")) {
+            usuario.setPassword(Passwords.hash(password));
+            usuarios.save(usuario);
+        }
         return ResponseEntity.ok(Map.of("nombre", usuario.getNombre(), "rol", usuario.getRol(),
-                "token", sessions.create(usuario.getRol())));
+                "token", sessions.create(usuario.getId(), usuario.getRol())));
     }
 
     @GetMapping("/sesion")

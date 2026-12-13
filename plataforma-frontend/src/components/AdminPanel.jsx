@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { useState } from 'react';
 import api from '../services/api';
 import './AdminPanel.css';
 
@@ -8,24 +9,22 @@ function AdminPanel() {
     nombre: '', 
     correo: '', 
     password: '', 
-    rol: 'TUTOR' 
+    rol: 'ADMIN'
 });
 
-  useEffect(() => { cargarUsuarios(); }, []);
-
   const cargarUsuarios = async () => {
-    const res = await api.get('/api/usuarios/listar');
+    const res = await api.usuarios();
     setUsuarios(res.data);
   };
+
+  useInitialLoad(cargarUsuarios);
 
   const crearUsuario = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/api/usuarios/admin/crear', nuevoUsuario, {
-        headers: { 'rol-admin': 'SUPER_ADMIN' }
-      });
+      await api.crearUsuario(nuevoUsuario);
       alert("Usuario creado con éxito");
-      setNuevoUsuario({ nombre: '', correo: '', password: '', rol: 'TUTOR' });
+      setNuevoUsuario({ nombre: '', correo: '', password: '', rol: 'ADMIN'});
       cargarUsuarios();
     } catch (error) {
       alert("Error al crear: " + error.message);
@@ -35,9 +34,7 @@ function AdminPanel() {
   const eliminarUsuario = async (id) => {
   if (window.confirm("¿Estás seguro de que deseas eliminar este usuario?")) {
     try {
-      await api.delete(`/api/usuarios/admin/eliminar/${id}`, {
-        headers: { 'rol-admin': 'SUPER_ADMIN' }
-      });
+      await api.eliminar("usuarios",id);
       cargarUsuarios(); // Recargamos la lista
     } catch (error) {
       alert("Error al eliminar: " + error.message);
@@ -52,11 +49,11 @@ function AdminPanel() {
       <section className="admin-card">
         <h3>Crear nuevo usuario</h3>
         <form onSubmit={crearUsuario} className="admin-form">
-          <input placeholder="Nombre" value={nuevoUsuario.nombre} onChange={e => setNuevoUsuario({...nuevoUsuario, nombre: e.target.value})} />
+          <input required placeholder="Nombre" value={nuevoUsuario.nombre} onChange={e => setNuevoUsuario({...nuevoUsuario, nombre: e.target.value})} />
           <input placeholder="Correo" value={nuevoUsuario.correo} onChange={e => setNuevoUsuario({...nuevoUsuario, correo: e.target.value})} />
-          <input type="password" placeholder="Contraseña" value={nuevoUsuario.password} onChange={e => setNuevoUsuario({...nuevoUsuario, password: e.target.value})} />
+          <input type="password" required minLength={12} placeholder="Contraseña (mín. 12 caracteres)" value={nuevoUsuario.password} onChange={e => setNuevoUsuario({...nuevoUsuario, password: e.target.value})} />
           <select value={nuevoUsuario.rol} onChange={e => setNuevoUsuario({...nuevoUsuario, rol: e.target.value})}>
-            <option value="TUTOR">TUTOR</option>
+
             <option value="ADMIN">ADMIN</option>
             <option value="SUPER_ADMIN">SUPER_ADMIN</option>
           </select>

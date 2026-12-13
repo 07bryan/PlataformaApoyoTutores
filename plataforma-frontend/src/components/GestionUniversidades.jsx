@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { useState } from 'react';
 import api from '../services/api';
 import styles from './GestionUniversidades.module.css';
 
@@ -7,13 +8,9 @@ export default function GestionUniversidades() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [nuevaUniv, setNuevaUniv] = useState({ nombre: '' });
 
-  useEffect(() => {
-    cargarUniversidades();
-  }, []);
-
   const cargarUniversidades = async () => {
     try {
-      const res = await api.get('/api/universidades/listar');
+      const res = await api.universidades();
       setUniversidades(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       console.error("Error al cargar:", error);
@@ -21,13 +18,15 @@ export default function GestionUniversidades() {
     }
   };
 
+  useInitialLoad(cargarUniversidades);
+
   const guardarUniversidad = async () => {
     try {
-      await api.post('/api/universidades/crear', nuevaUniv);
+      await api.universidad(nuevaUniv);
       setIsModalOpen(false);
       setNuevaUniv({ nombre: '' });
       cargarUniversidades();
-    } catch (error) {
+    } catch {
       alert("Error al guardar.");
     }
   };
@@ -39,9 +38,7 @@ export default function GestionUniversidades() {
     if (!nuevoNombre || nuevoNombre.trim() === "" || nuevoNombre === universidad.nombre) return;
 
     try {
-      await api.put(`/api/universidades/editar/${universidad.id}`, null, {
-        params: { nuevoNombre }
-      });
+      await api.universidad({id:universidad.id,nombre:nuevoNombre});
       cargarUniversidades(); // Recargar lista
       alert("Universidad actualizada con éxito");
     } catch (error) {
@@ -53,9 +50,9 @@ export default function GestionUniversidades() {
   const eliminarUniversidad = async (id) => {
     if (window.confirm("¿Seguro que deseas eliminar esta universidad?")) {
       try {
-        await api.delete(`/api/universidades/eliminar/${id}`);
+        await api.eliminar("universidades",id);
         cargarUniversidades();
-      } catch (error) {
+      } catch {
         alert("No se pudo eliminar. Verifica si hay materias vinculadas.");
       }
     }

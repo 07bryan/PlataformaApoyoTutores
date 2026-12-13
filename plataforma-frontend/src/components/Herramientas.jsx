@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import api from "../services/api";
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { useState } from "react";
+import api, { resourceUrl } from "../services/api";
 import "./Herramientas.css";
 
 export default function Herramientas() {
@@ -7,20 +8,18 @@ export default function Herramientas() {
   const [universidadSeleccionada, setUniversidadSeleccionada] = useState(null);
   const [busquedaMateria, setBusquedaMateria] = useState("");
 
-  useEffect(() => {
-    cargarRecursos();
-  }, []);
-
   const cargarRecursos = async () => {
     try {
-      const res = await api.get("/api/recursos/listar");
+      const res = await api.recursos();
       const academicos = res.data.filter(r => r.categoria === 'MATERIAL_PARA_TUTORIAS');
-      setRecursos(res.data);
+      setRecursos(academicos);
     } catch (error) {
       console.error("Error al cargar recursos", error);
       setRecursos([]);
     }
   };
+
+  useInitialLoad(cargarRecursos);
 
   const universidades = [
     ...new Set(
@@ -103,11 +102,7 @@ export default function Herramientas() {
                       <td>{r.nombreRecurso}</td>
                       <td>
                         <a
-                          href={
-                            r.urlArchivoPdf.startsWith("http")
-                              ? r.urlArchivoPdf
-                              : `${import.meta.env.VITE_APP_API_URL}${r.urlArchivoPdf}`
-                          }
+                          href={resourceUrl(r.urlArchivoPdf)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn-descargar"

@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import api from '../services/api';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { useState } from 'react';
+import api, { resourceUrl } from '../services/api';
 // Importa tus estilos para mantener consistencia
 import './Planeacion.css'; 
 
@@ -7,13 +8,9 @@ export default function Planeacion() {
   const [recursos, setRecursos] = useState([]);
   const [cargando, setCargando] = useState(true);
 
-  useEffect(() => {
-    cargarRecursos();
-  }, []);
-
   const cargarRecursos = async () => {
     try {
-      const res = await api.get('/api/recursos/listar');
+      const res = await api.recursos();
       const filtrados = res.data.filter(r => r.categoria === 'HERRAMIENTAS_PEDAGOGICAS');
       setRecursos(filtrados);
     } catch (error) {
@@ -22,6 +19,8 @@ export default function Planeacion() {
       setCargando(false);
     }
   };
+
+  useInitialLoad(cargarRecursos);
 
   return (
     <div className="view-container">
@@ -48,7 +47,7 @@ export default function Planeacion() {
                   <td>{r.nombreRecurso}</td>
                   <td>
                     <a 
-                      href={r.urlArchivoPdf.startsWith("http") ? r.urlArchivoPdf : `${import.meta.env.VITE_APP_API_URL}${r.urlArchivoPdf}`}
+                      href={resourceUrl(r.urlArchivoPdf)}
                       target="_blank" 
                       rel="noopener noreferrer" 
                       className="btn-descargar"

@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { useState, useRef } from 'react';
 import api from '../services/api';
 import styles from './GestionAcademica.module.css';
 
@@ -11,15 +12,11 @@ export default function GestionAcademica() {
 
     const inputRef = useRef(null);
 
-    useEffect(() => {
-        cargarDatos();
-    }, []);
-
     const cargarDatos = async () => {
         try {
             const [resUniv, resMat] = await Promise.all([
-                api.get('/api/universidades/listar'),
-                api.get('/api/materias/listar')
+                api.universidades(),
+                api.materias()
             ]);
             setUniversidades(Array.isArray(resUniv.data) ? resUniv.data : []);
             setMaterias(Array.isArray(resMat.data) ? resMat.data : []);
@@ -28,6 +25,8 @@ export default function GestionAcademica() {
         }
     };
 
+    useInitialLoad(cargarDatos);
+
     const manejarSubmit = async (e) => {
         e.preventDefault();
         if (!nuevaMateria.idUniversidad) {
@@ -35,10 +34,10 @@ export default function GestionAcademica() {
             return;
         }
         try {
-            await api.post('/api/materias/crear', nuevaMateria);
+            await api.materia(nuevaMateria);
             setNuevaMateria({ nombre: '', creditos: 0, semestre: 1, idUniversidad: '' });
             cargarDatos();
-        } catch (error) {
+        } catch {
             alert("Error al guardar la materia.");
         }
     };
@@ -52,18 +51,18 @@ export default function GestionAcademica() {
     // Función para guardar cambios
     const guardarEdicion = async () => {
         try {
-            await api.put(`/api/materias/editar/${materiaAEditar.id}`, materiaAEditar);
+            await api.materia(materiaAEditar);
             setMateriaAEditar(null);
             cargarDatos();
             alert("Materia actualizada");
-        } catch (error) {
+        } catch {
             alert("Error al actualizar la materia.");
         }
     };
 
     const eliminarMateria = async (id) => {
         if (window.confirm("¿Seguro que deseas eliminar esta materia?")) {
-            await api.delete(`/api/materias/eliminar/${id}`);
+            await api.eliminar("materias",id);
             cargarDatos();
         }
     };

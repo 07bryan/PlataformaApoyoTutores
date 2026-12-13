@@ -15,6 +15,13 @@ import static org.mockito.Mockito.*;
 
 class AdminAccessTest {
     @Test
+    void compatibleConConvex() {
+        String hash = "pbkdf2$0123456789abcdef0123456789abcdef$4f1b5f7f3504e9d6ad0bd1d0b4d14dad51ebe2582b4264470a0ed4ce95a1cef8";
+        assertTrue(com.tutores.plataforma.service.Passwords.matches("Prueba-ñ-123", hash));
+        assertFalse(com.tutores.plataforma.service.Passwords.matches("otra", hash));
+    }
+
+    @Test
     void soloAdministradoresObtienenSesionRevocable() {
         var repo = mock(UsuarioRepository.class);
         var sessions = new AdminSessions();

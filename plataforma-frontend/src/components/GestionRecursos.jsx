@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
-import api from '../services/api';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { useState, useRef } from 'react';
+import api, { resourceUrl } from '../services/api';
 import styles from './GestionRecursos.module.css';
 import './Modal.css';
 
@@ -23,16 +24,12 @@ export default function GestionRecursos() {
     // Referencia para limpiar el input de archivo
     const fileInputRef = useRef(null);
 
-    useEffect(() => {
-        cargarDatos();
-    }, []);
-
     const cargarDatos = async () => {
         try {
             const [resRec, resUni, resMat] = await Promise.all([
-                api.get('/api/recursos/listar'),
-                api.get('/api/universidades/listar'),
-                api.get('/api/materias/listar')
+                api.recursos(),
+                api.universidades(),
+                api.materias()
             ]);
             setRecursos(resRec.data);
             setUniversidades(resUni.data);
@@ -41,6 +38,8 @@ export default function GestionRecursos() {
             console.error("Error al cargar datos", error);
         }
     };
+
+    useInitialLoad(cargarDatos);
 
     const seleccionarUniversidad = (uni) => {
         const filtradas = materias.filter(m => m.universidad.id === uni.id);
@@ -71,9 +70,7 @@ export default function GestionRecursos() {
         }
 
         try {
-            await api.post('/api/recursos/subir', formData, {
-                //headers: { 'Content-Type': 'multipart/form-data' }
-            });
+            await api.subir(formData);
 
             // Limpiar formulario
             setNombre('');
@@ -96,9 +93,7 @@ export default function GestionRecursos() {
         if (!nuevoNombre || nuevoNombre === recurso.nombreRecurso) return;
 
         try {
-            await api.put(`/api/recursos/editar/${recurso.id}`, null, {
-                params: { nuevoNombre }
-            });
+            await api.renombrarRecurso(recurso.id,nuevoNombre);
             cargarDatos();
             alert("Nombre actualizado correctamente");
         } catch (error) {
@@ -111,7 +106,7 @@ export default function GestionRecursos() {
         if (!window.confirm("¿Estás seguro de eliminar este recurso?")) return;
 
         try {
-            await api.delete(`/api/recursos/eliminar/${id}`);
+            await api.eliminar("recursos",id);
             cargarDatos(); // Recargar la tabla tras eliminar
             alert("Recurso eliminado correctamente");
         } catch (error) {
@@ -180,7 +175,7 @@ export default function GestionRecursos() {
                             <td><span className={r.categoria === 'MATERIAL_PARA_TUTORIAS' ? styles.badgeBlue : styles.badgeGreen}>{r.categoria}</span></td>
                             <td>
                                 <a
-                                    href={r.urlArchivoPdf.startsWith("http") ? r.urlArchivoPdf : `${import.meta.env.VITE_APP_API_URL}${r.urlArchivoPdf}`}
+                                    href={resourceUrl(r.urlArchivoPdf)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >

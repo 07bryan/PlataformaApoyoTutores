@@ -1,18 +1,15 @@
-import { useState, useEffect } from 'react';
-import api from '../services/api';
+import { useInitialLoad } from '../hooks/useInitialLoad';
+import { useState } from 'react';
+import api, { resourceUrl } from '../services/api';
 import './Autocuidado.css'; // Puedes reutilizar los mismos estilos
 
 export default function Autocuidado() {
   const [recursos, setRecursos] = useState([]);
   const [cargando, setCargando] = useState(true);
 
-  useEffect(() => {
-    cargarRecursosAutocuidado();
-  }, []);
-
   const cargarRecursosAutocuidado = async () => {
     try {
-      const res = await api.get('/api/recursos/listar');
+      const res = await api.recursos();
       // Filtramos únicamente los recursos que tengan la categoría 'AUTOCUIDADO'
       const filtrados = res.data.filter(r => r.categoria === 'AUTOCUIDADO');
       setRecursos(filtrados);
@@ -22,6 +19,8 @@ export default function Autocuidado() {
       setCargando(false);
     }
   };
+
+  useInitialLoad(cargarRecursosAutocuidado);
 
   return (
     <div className="view-container">
@@ -48,7 +47,7 @@ export default function Autocuidado() {
                   <td>{r.nombreRecurso}</td>
                   <td>
                     <a 
-                      href={r.urlArchivoPdf.startsWith("http") ? r.urlArchivoPdf : `${import.meta.env.VITE_APP_API_URL}${r.urlArchivoPdf}`}
+                      href={resourceUrl(r.urlArchivoPdf)}
                       target="_blank" 
                       rel="noopener noreferrer" 
                       className="btn-descargar"

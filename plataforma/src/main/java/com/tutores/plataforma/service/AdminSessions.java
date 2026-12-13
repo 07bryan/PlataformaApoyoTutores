@@ -12,15 +12,19 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AdminSessions implements HandlerInterceptor {
-    private record Session(String rol, Instant expires) {}
+    private record Session(String userId, String rol, Instant expires) {}
     private final ConcurrentHashMap<String, Session> sessions = new ConcurrentHashMap<>();
 
-    public String create(String rol) {
+    public String create(String userId, String rol) {
         Instant now = Instant.now();
         sessions.values().removeIf(session -> !session.expires().isAfter(now));
         String token = UUID.randomUUID().toString();
-        sessions.put("Bearer " + token, new Session(rol, now.plus(Duration.ofHours(8))));
+        sessions.put("Bearer " + token, new Session(userId, rol, now.plus(Duration.ofHours(8))));
         return token;
+    }
+
+    public void revokeUser(String id) {
+        sessions.values().removeIf(session -> id.equals(session.userId()));
     }
 
     public void revoke(String authorization) {
@@ -36,6 +40,7 @@ public class AdminSessions implements HandlerInterceptor {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return false;
         }
+        request.setAttribute("usuario-id", session.userId());
         request.setAttribute("rol-admin", session.rol());
         return true;
     }

@@ -90,6 +90,7 @@ export default function Sidebar({ rol, onLogout }) {
             >
               Gestión Recursos
             </Link>
+            {rol === "SUPER_ADMIN" && <Link to="/usuarios">Administradores</Link>}
 
           </div>
         )}

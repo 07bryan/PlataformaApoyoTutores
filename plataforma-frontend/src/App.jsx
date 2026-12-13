@@ -9,18 +9,19 @@ import Autocuidado from './components/Autocuidado';
 import GestionAcademica from './components/GestionAcademica';
 import GestionUniversidades from './components/GestionUniversidades';
 import GestionRecursos from './components/GestionRecursos';
-import api from './services/api';
+import AdminPanel from './components/AdminPanel';
+import api, {tokenKey} from './services/api';
 
 function App() {
-  const [rol, setRol] = useState(() => sessionStorage.getItem('adminToken') ? undefined : null);
+  const [rol, setRol] = useState(() => sessionStorage.getItem(tokenKey) ? undefined : null);
 
   useEffect(() => {
     localStorage.removeItem('usuarioSesion');
     let activo = true;
-    const token = sessionStorage.getItem('adminToken');
+    const token = sessionStorage.getItem(tokenKey);
     if (token) {
-      api.get('/api/auth/sesion').then(({ data }) => {
-        if (activo && token === sessionStorage.getItem('adminToken')) setRol(data.rol);
+      api.session().then(({ data }) => {
+        if (activo && token === sessionStorage.getItem(tokenKey)) setRol(data.rol);
       }).catch(() => { if (activo) setRol(actual => actual ?? null); });
     }
     const expirar = () => setRol(null);
@@ -32,17 +33,15 @@ function App() {
   }, []);
 
   function iniciarSesion(usuario) {
-    sessionStorage.setItem('adminToken', usuario.token);
+    sessionStorage.setItem(tokenKey, usuario.token);
     setRol(usuario.rol);
   }
 
   function cerrarSesion() {
-    const token = sessionStorage.getItem('adminToken');
-    sessionStorage.removeItem('adminToken');
+    const token = sessionStorage.getItem(tokenKey);
+    sessionStorage.removeItem(tokenKey);
     setRol(null);
-    api.post('/api/auth/logout', null, {
-      headers: { Authorization: 'Bearer ' + token }
-    }).catch(() => {});
+    api.logout(token).catch(() => {});
   }
 
   return (
@@ -62,6 +61,7 @@ function App() {
           <Route path="/autocuidado" element={<Autocuidado />} />
           <Route path="/planeacion" element={<Planeacion />} />
           <Route element={rol === undefined ? <p>Verificando sesión…</p> : rol ? <Outlet /> : <Navigate to="/login" replace />}>
+            <Route path="/usuarios" element={rol === "SUPER_ADMIN" ? <AdminPanel /> : <Navigate to="/inicio" replace />} />
             <Route path="/gestion-academica" element={<GestionAcademica />} />
             <Route path="/gestion-universidades" element={<GestionUniversidades />} />
             <Route path="/gestion-recursos" element={<GestionRecursos />} />

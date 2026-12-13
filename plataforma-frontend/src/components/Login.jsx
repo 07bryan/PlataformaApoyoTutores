@@ -40,7 +40,7 @@ function Login({ onLoginSuccess }) {
     setEnviando(true);
     const aviso = setTimeout(() => setServidorIniciando(true), 10000);
     try {
-      const { data } = await api.post("/api/auth/login", { correo, password }, { timeout: 70000 });
+      const { data } = await api.login({correo,password});
       if (!data.token || !["ADMIN", "SUPER_ADMIN"].includes(data.rol)) {
         setMensajeError("Acceso exclusivo para administradores.");
         return;
@@ -48,7 +48,7 @@ function Login({ onLoginSuccess }) {
       onLoginSuccess(data);
       navigate("/inicio", { replace: true });
     } catch (error) {
-      setMensajeError(error.response?.data?.error || "No fue posible iniciar sesión. Intenta nuevamente.");
+      setMensajeError(error.response?.data?.error || error.data || "No fue posible iniciar sesión. Intenta nuevamente.");
     } finally {
       clearTimeout(aviso);
       setServidorIniciando(false);
