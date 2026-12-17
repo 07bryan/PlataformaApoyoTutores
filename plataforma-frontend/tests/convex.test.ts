@@ -84,6 +84,8 @@ test("sesión, permisos y catálogo", async () => {
   ).rejects.toThrow();
   const signed = await t.action(api.auth.signUpload, { token });
   expect(signed.cloud).toBe("test");
+  expect(signed.asset_folder).toBe("tutores");
+  expect(signed.public_id).toMatch(/^tutores\//);
   expect(signed.signature).toMatch(/^[a-f0-9]{64}$/);
   expect(JSON.stringify(signed)).not.toContain("private-test-value");
   await t.mutation(api.catalog.upload, {

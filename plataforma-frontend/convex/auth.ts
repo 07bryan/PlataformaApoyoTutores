@@ -88,10 +88,13 @@ export function signCloudinary() {
   if (!cloud || !api_key || !secret)
     throw new ConvexError("Cloudinary no configurado");
   const timestamp = String(Math.floor(Date.now() / 1000));
-  const public_id = "tutores/" + randomUUID();
+  const asset_folder = "tutores";
+  const public_id = asset_folder + "/" + randomUUID();
   const signature = createHash("sha256")
     .update(
-      "overwrite=false&public_id=" +
+      "asset_folder=" +
+        asset_folder +
+        "&overwrite=false&public_id=" +
         public_id +
         "&timestamp=" +
         timestamp +
@@ -101,6 +104,7 @@ export function signCloudinary() {
   return {
     cloud,
     api_key,
+    asset_folder,
     public_id,
     timestamp,
     overwrite: "false",
