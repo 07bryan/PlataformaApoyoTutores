@@ -1,5 +1,6 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../convex/_generated/api.js";
+import { UploadError } from "../uploadError";
 
 export function convexProvider(url) {
   if (!url) throw new Error("Falta VITE_CONVEX_URL");
@@ -63,15 +64,24 @@ export function convexProvider(url) {
           encodeURIComponent(cloud) +
           "/auto/upload",
         { method: "POST", body: payload },
-      );
-      if (!response.ok) throw new Error("Cloudinary rechazó el archivo");
-      const { secure_url } = await response.json();
+      ).catch(() => {
+        throw new UploadError("No se pudo conectar con Cloudinary. Comprueba tu conexión.");
+      });
+      const body = await response.json().catch(() => null);
+      if ([401, 403].includes(response.status))
+        throw new UploadError("Cloudinary no autorizó la carga. Revisa la clave y sus permisos de subida.");
+      if (response.status === 413 || /file size too large|maximum allowed/i.test(body?.error?.message))
+        throw new UploadError("El archivo supera el tamaño permitido por Cloudinary.");
+      if (!response.ok || !body?.secure_url)
+        throw new UploadError("Cloudinary no pudo procesar el archivo. Comprueba el formato o inténtalo más tarde.");
       return action(neon.upload)({
         nombre: form.get("nombre"),
         categoria: form.get("categoria"),
         idMateria: form.get("idMateria"),
         tipoRecurso: file.name.split(".").pop().toUpperCase() || "FILE",
-        urlArchivoPdf: secure_url,
+        urlArchivoPdf: body.secure_url,
+      }).catch(() => {
+        throw new UploadError("El archivo llegó a Cloudinary, pero no se confirmó el registro. Actualiza la lista antes de volver a subirlo.");
       });
     },
   };

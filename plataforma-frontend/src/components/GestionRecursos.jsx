@@ -1,3 +1,4 @@
+import { uploadMessage } from '../services/uploadError';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useState, useRef } from 'react';
 import api, { resourceUrl } from '../services/api';
@@ -55,15 +56,17 @@ export default function GestionRecursos() {
 
     const subirArchivo = async () => {
         const esAcademico = categoria === 'MATERIAL_PARA_TUTORIAS';
-        if (!archivo || !nombre || (esAcademico && !idMateria)) {
+        if (!archivo || !nombre.trim() || (esAcademico && !idMateria)) {
             alert("Por favor completa todos los campos y selecciona un archivo.");
             return;
         }
 
+        if (!archivo.size) return alert("El archivo está vacío.");
+        if (nombre.trim().length > 200) return alert("El nombre admite hasta 200 caracteres.");
         setCargando(true);
         const formData = new FormData();
         formData.append('archivo', archivo);
-        formData.append('nombre', nombre);
+        formData.append('nombre', nombre.trim());
         formData.append('categoria', categoria);
         if (esAcademico) {
             formData.append('idMateria', idMateria);
@@ -76,13 +79,14 @@ export default function GestionRecursos() {
             setNombre('');
             setArchivo(null);
             setIdMateria('');
+            setMateriaSeleccionada(null);
+            setPaso('universidad');
             if (fileInputRef.current) fileInputRef.current.value = "";
 
             cargarDatos();
             alert("Recurso subido exitosamente");
         } catch (error) {
-            console.error(error);
-            alert("Error al subir el archivo. Verifica el tamaño o formato.");
+            alert(uploadMessage(error));
         } finally {
             setCargando(false);
         }
