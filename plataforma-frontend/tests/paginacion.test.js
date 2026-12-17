@@ -27,6 +27,6 @@ test('retrocede cuando se elimina el único registro de la última página', () 
   expect(paginar([], 2)).toMatchObject({ pagina: 1, filas: [], total: 0 });
 });
 
-test('pagina las tarjetas y las opciones en grupos de seis', () => {
+test('pagina las opciones del selector en grupos de seis', () => {
   expect(paginar(datos, 2, 6).filas).toEqual([7, 8, 9, 10, 11, 12]);
 });

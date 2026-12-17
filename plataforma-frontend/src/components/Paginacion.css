@@ -24,8 +24,7 @@
 .paginacion button:hover:enabled { background: #eff6ff; }
 .paginacion button:disabled { color: #64748b; background: #f1f5f9; cursor: default; }
 @media (width < 1024px) {
-  .grid-widgets[data-selected="true"] + .paginacion { display: none; }
-  :is(table, .grid-widgets):has(+ .paginacion) { scroll-margin-top: 76px; }
+  table:has(+ .paginacion) { scroll-margin-top: 76px; }
 }
 @media (width < 600px) {
   .paginacion { justify-content: center; gap: 8px; }

@@ -47,7 +47,6 @@ export default function Herramientas() {
       r.materia?.universidad?.nombre === universidadSeleccionada &&
       normalizar(r.materia.nombre).includes(filtro),
   );
-  const tarjetas = usePagina([...universidades], "", 6);
   const lista = usePagina(filtered, JSON.stringify([universidadSeleccionada, filtro]));
   return (
     <div className="view-container">
@@ -63,7 +62,7 @@ export default function Herramientas() {
         className="grid-widgets"
         data-selected={Boolean(universidadSeleccionada)}
       >
-        {tarjetas.filas.map(([univ, total]) => (
+        {[...universidades].map(([univ, total]) => (
           <div key={univ} className="widget">
             <h3>{univ}</h3>
             <p className="desktop-note">Material disponible</p>
@@ -83,7 +82,6 @@ export default function Herramientas() {
         ))}
       </div>
 
-      <Paginacion lista={tarjetas} nombre="universidades" />
       {universidadSeleccionada && (
         <div className="seccion-recursos-container">
           <div className="header-tabla">
