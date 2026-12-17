@@ -1,3 +1,5 @@
+import Paginacion from './Paginacion';
+import { usePagina } from '../hooks/usePagina';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useState } from 'react';
 import api from '../services/api';
@@ -58,6 +60,7 @@ export default function GestionUniversidades() {
     }
   };
 
+  const lista = usePagina(universidades);
   return (
     <div className={styles.adminContainer} data-admin="">
       <h2>Gestión de Universidades</h2>
@@ -72,7 +75,7 @@ export default function GestionUniversidades() {
         </thead>
         <tbody>
           {universidades.length > 0 ? (
-            universidades.map(u => (
+            lista.filas.map(u => (
               <tr key={u.id}>
                 <td>{u.nombre}</td>
                 <td>
@@ -90,6 +93,7 @@ export default function GestionUniversidades() {
           )}
         </tbody>
       </table>
+      <Paginacion lista={lista} nombre="universidades" />
 
       {isModalOpen && (
         <div className={styles.modalOverlay} data-overlay="">

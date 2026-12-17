@@ -1,3 +1,5 @@
+import Paginacion from './Paginacion';
+import { usePagina } from '../hooks/usePagina';
 import { useInitialLoad } from "../hooks/useInitialLoad";
 import { useSearchParams } from "react-router-dom";
 import { useState } from "react";
@@ -45,6 +47,8 @@ export default function Herramientas() {
       r.materia?.universidad?.nombre === universidadSeleccionada &&
       normalizar(r.materia.nombre).includes(filtro),
   );
+  const tarjetas = usePagina([...universidades], "", 6);
+  const lista = usePagina(filtered, JSON.stringify([universidadSeleccionada, filtro]));
   return (
     <div className="view-container">
       <h2>Material para tutorías</h2>
@@ -59,7 +63,7 @@ export default function Herramientas() {
         className="grid-widgets"
         data-selected={Boolean(universidadSeleccionada)}
       >
-        {[...universidades].map(([univ, total]) => (
+        {tarjetas.filas.map(([univ, total]) => (
           <div key={univ} className="widget">
             <h3>{univ}</h3>
             <p className="desktop-note">Material disponible</p>
@@ -79,6 +83,7 @@ export default function Herramientas() {
         ))}
       </div>
 
+      <Paginacion lista={tarjetas} nombre="universidades" />
       {universidadSeleccionada && (
         <div className="seccion-recursos-container">
           <div className="header-tabla">
@@ -117,7 +122,7 @@ export default function Herramientas() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((r) => (
+                {lista.filas.map((r) => (
                   <tr key={r.id}>
                     <td>
                       <span className="badge-materia">
@@ -139,6 +144,7 @@ export default function Herramientas() {
                 ))}
               </tbody>
             </table>
+            <Paginacion lista={lista} nombre="materiales" />
           </div>
         </div>
       )}

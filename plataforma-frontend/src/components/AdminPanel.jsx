@@ -1,3 +1,5 @@
+import Paginacion from './Paginacion';
+import { usePagina } from '../hooks/usePagina';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useState } from 'react';
 import api from '../services/api';
@@ -42,6 +44,7 @@ function AdminPanel() {
   }
 };
 
+  const lista = usePagina(usuarios);
   return (
     <div className="admin-container">
       <h1>Panel de Administración</h1>
@@ -68,7 +71,7 @@ function AdminPanel() {
             <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Acciones</th></tr>
           </thead>
           <tbody>
-          {usuarios.map(u => (
+          {lista.filas.map(u => (
             <tr key={u.id}>
               <td>{u.nombre}</td>
               <td data-label="Correo">{u.correo}</td>
@@ -82,6 +85,7 @@ function AdminPanel() {
           ))}
         </tbody>
         </table>
+        <Paginacion lista={lista} nombre="usuarios" />
       </section>
     </div>
   );

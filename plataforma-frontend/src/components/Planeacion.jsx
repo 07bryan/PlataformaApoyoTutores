@@ -1,3 +1,5 @@
+import Paginacion from './Paginacion';
+import { usePagina } from '../hooks/usePagina';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useState } from 'react';
 import api, { resourceUrl } from '../services/api';
@@ -22,6 +24,7 @@ export default function Planeacion() {
 
   useInitialLoad(cargarRecursos);
 
+  const lista = usePagina(recursos);
   return (
     <div className="view-container">
       <h2>Herramientas Pedagógicas</h2>
@@ -42,7 +45,7 @@ export default function Planeacion() {
               </tr>
             </thead>
             <tbody>
-              {recursos.map(r => (
+              {lista.filas.map(r => (
                 <tr key={r.id}>
                   <td>{r.nombreRecurso}</td>
                   <td>
@@ -59,6 +62,7 @@ export default function Planeacion() {
               ))}
             </tbody>
           </table>
+          <Paginacion lista={lista} nombre="herramientas pedagógicas" />
         </div>
       )}
     </div>

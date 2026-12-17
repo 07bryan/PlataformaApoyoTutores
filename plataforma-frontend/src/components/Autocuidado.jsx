@@ -1,3 +1,5 @@
+import Paginacion from './Paginacion';
+import { usePagina } from '../hooks/usePagina';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useState } from 'react';
 import api, { resourceUrl } from '../services/api';
@@ -22,6 +24,7 @@ export default function Autocuidado() {
 
   useInitialLoad(cargarRecursosAutocuidado);
 
+  const lista = usePagina(recursos);
   return (
     <div className="view-container">
       <h2>Hábitos de Autocuidado</h2>
@@ -42,7 +45,7 @@ export default function Autocuidado() {
               </tr>
             </thead>
             <tbody>
-              {recursos.map(r => (
+              {lista.filas.map(r => (
                 <tr key={r.id}>
                   <td>{r.nombreRecurso}</td>
                   <td>
@@ -59,6 +62,7 @@ export default function Autocuidado() {
               ))}
             </tbody>
           </table>
+          <Paginacion lista={lista} nombre="autocuidado" />
         </div>
       )}
     </div>

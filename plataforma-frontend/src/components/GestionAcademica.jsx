@@ -1,3 +1,5 @@
+import Paginacion from './Paginacion';
+import { usePagina } from '../hooks/usePagina';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useState, useRef } from 'react';
 import api from '../services/api';
@@ -67,6 +69,7 @@ export default function GestionAcademica() {
         }
     };
 
+    const lista = usePagina(materias);
     return (
         <div className={styles.adminContainer} data-admin="">
             <h2>Gestión Académica</h2>
@@ -113,7 +116,7 @@ export default function GestionAcademica() {
                             </tr>
                         </thead>
                         <tbody>
-                            {materias.map(m => (
+                            {lista.filas.map(m => (
                                 <tr key={m.id}>
                                     <td>{m.nombre}</td>
                                     <td data-label="Semestre">{m.semestre}</td>
@@ -134,6 +137,7 @@ export default function GestionAcademica() {
                         <button className={styles.btnAdd} onClick={() => inputRef.current?.focus()}>¡Agrega tu primera materia arriba!</button>
                     </div>
                 )}
+                <Paginacion lista={lista} nombre="materias" />
             </section>
             {materiaAEditar && (
                 <div className={styles.modalOverlay} data-overlay="">

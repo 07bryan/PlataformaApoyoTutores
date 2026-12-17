@@ -1,3 +1,5 @@
+import Paginacion from './Paginacion';
+import { usePagina } from '../hooks/usePagina';
 import { uploadMessage } from '../services/uploadError';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useState, useRef } from 'react';
@@ -52,6 +54,7 @@ export default function GestionRecursos() {
         setMateriaSeleccionada(materia);
         setIdMateria(materia.id);
         setModalMateriasAbierta(false);
+        setPaso("universidad");
     };
 
     const subirArchivo = async () => {
@@ -120,6 +123,15 @@ export default function GestionRecursos() {
     };
 
 
+    const [filtroUniversidad, setFiltroUniversidad] = useState('');
+    const filtrados = recursos.filter(recurso => {
+        const id = recurso.materia?.universidad?.id;
+        if (!filtroUniversidad) return true;
+        return filtroUniversidad === 'sin' ? id == null : String(id) === filtroUniversidad;
+    });
+    const lista = usePagina(filtrados, filtroUniversidad);
+    const opciones = usePagina(paso === 'universidad' ? universidades : materiasFiltradas, paso, 6);
+
     return (
         <div className={styles.adminContainer} data-admin="">
             <h2>Gestión de Recursos</h2>
@@ -168,12 +180,24 @@ export default function GestionRecursos() {
                 </button>
             </section>
 
+            <div className={styles.filtros}>
+                <label>
+                    Filtrar por universidad
+                    <select value={filtroUniversidad} onChange={e => setFiltroUniversidad(e.target.value)}>
+                        <option value="">Todas las universidades</option>
+                        <option value="sin">Sin universidad</option>
+                        {universidades.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
+                    </select>
+                </label>
+                <span role="status">{lista.total} {lista.total === 1 ? 'recurso' : 'recursos'}</span>
+            </div>
+            {filtroUniversidad && !lista.total && <p>No hay recursos para esta selección.</p>}
             <table data-cards="GestionRecursos" className={styles.userTable}>
                 <thead>
                     <tr><th>Nombre</th><th>Categoría</th><th>Archivo</th><th>Materia</th><th>Universidad</th><th>Acciones</th></tr>
                 </thead>
                 <tbody>
-                    {recursos.map(r => (
+                    {lista.filas.map(r => (
                         <tr key={r.id}>
                             <td>{r.nombreRecurso}</td>
                             <td><span className={r.categoria === 'MATERIAL_PARA_TUTORIAS' ? styles.badgeBlue : styles.badgeGreen}><span className="desktop-note">{r.categoria}</span><span className="compact-only">{{MATERIAL_PARA_TUTORIAS:"Material para tutorías",AUTOCUIDADO:"Autocuidado",HERRAMIENTAS_PEDAGOGICAS:"Herramientas pedagógicas"}[r.categoria] || r.categoria}</span></span></td>
@@ -196,6 +220,7 @@ export default function GestionRecursos() {
                     ))}
                 </tbody>
             </table>
+            <Paginacion lista={lista} nombre="recursos" />
             {modalMateriasAbierta && (
                 <div className="modal-overlay">
                     <div className="modal-content">
@@ -208,7 +233,7 @@ export default function GestionRecursos() {
                             <table className={styles.userTable}>
                                 <thead><tr><th>Universidad</th></tr></thead>
                                 <tbody>
-                                    {universidades.map(u => (
+                                    {opciones.filas.map(u => (
                                         <tr key={u.id} onClick={() => seleccionarUniversidad(u)} style={{ cursor: 'pointer' }}>
                                             <td>{u.nombre}</td>
                                         </tr>
@@ -221,7 +246,7 @@ export default function GestionRecursos() {
                                 <table className={styles.userTable}>
                                     <thead><tr><th>Materia</th></tr></thead>
                                     <tbody>
-                                        {materiasFiltradas.map(m => (
+                                        {opciones.filas.map(m => (
                                             <tr key={m.id} onClick={() => seleccionarMateria(m)} style={{ cursor: 'pointer' }}>
                                                 <td>{m.nombre}</td>
                                             </tr>
@@ -230,6 +255,7 @@ export default function GestionRecursos() {
                                 </table>
                             </>
                         )}
+                        <Paginacion lista={opciones} nombre={paso === "universidad" ? "universidades" : "materias"} />
                     </div>
                 </div>
             )}
